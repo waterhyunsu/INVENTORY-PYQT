@@ -1,4 +1,6 @@
 import sys
+
+import db
 from PyQt5.QtWidgets import (
     QApplication, QMainWindow, QWidget, QTabWidget, QVBoxLayout, QLabel
 )
@@ -42,6 +44,11 @@ class DelisMainWindow(QMainWindow):
 
 
 if __name__ == '__main__':
+    try:
+        db.init_history_db()
+    except (RuntimeError, ValueError, db.pymysql.MySQLError) as exc:
+        sys.exit(f"DB 초기화 실패: {exc}")
+
     app = QApplication(sys.argv)
 
     login = LoginDialog()

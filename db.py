@@ -1,21 +1,20 @@
-import pymysql
+import os
 
-# MySQL 접속 설정 변수 정의
-DB_HOST = "127.0.0.1"  # 'localhost' 대신 127.0.0.1을 사용하여 DNS 조회 지연 방지
-DB_USER = "root"
-DB_PASSWORD = "1234"
-DB_NAME = "delis_db"
-DB_PORT = 3306
+import pymysql
 
 
 def get_connection():
-    """DB 커넥션 객체 생성 함수 (성능 최적화 옵션 포함)"""
+    """로컬 환경에서 DB 연결 정보를 읽습니다."""
+    password = os.environ.get("DELIS_DB_PASSWORD")
+    if not password:
+        raise RuntimeError("실행 전에 DELIS_DB_PASSWORD 환경변수를 설정하세요.")
+
     return pymysql.connect(
-        host=DB_HOST,
-        user=DB_USER,
-        password=DB_PASSWORD,
-        database=DB_NAME,
-        port=DB_PORT,
+        host=os.getenv("DELIS_DB_HOST", "127.0.0.1"),
+        user=os.getenv("DELIS_DB_USER", "delis"),
+        password=password,
+        database=os.getenv("DELIS_DB_NAME", "delis_db"),
+        port=int(os.getenv("DELIS_DB_PORT", "3306")),
         charset="utf8mb4",
         ssl_disabled=True,  # SSL 핸드쉐이크 탐색 대기시간 제거 (속도 개선)
         connect_timeout=3,  # DB 연결 타임아웃 3초 제한
@@ -277,10 +276,3 @@ def get_top_consumed_items(limit=5):
             return cursor.fetchall()
     finally:
         conn.close()
-
-
-# 모듈 로드 시 history 테이블 자동 생성
-try:
-    init_history_db()
-except Exception as e:
-    print(f"history 테이블 생성/확인 실패: {e}")
